@@ -1,13 +1,4 @@
-"""
-src/integrations/order_client.py
-==================================
-Thin MCP client wrapper — calls the order-management-app's MCP server
-(mcp_server/server.py, expected running at http://127.0.0.1:9100/mcp).
 
-Bridges FastMCP's async Client into a plain sync function, the same
-asyncio.run() pattern your existing tool files (doctor_tool.py,
-medicine_tool.py) already use to call their own async retrievers.
-"""
 
 import os
 

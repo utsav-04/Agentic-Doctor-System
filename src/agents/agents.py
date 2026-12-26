@@ -1,18 +1,3 @@
-"""
-src/agents/agents.py
-=====================
-CrewAI agents. Only intake_agent and criticality_agent are used now —
-medicine_agent / doctor_agent / lab_agent are kept here for reference /
-possible future use, but executor_node calls the tools directly and no
-longer routes through a Crew for them.
-
-CHANGE FROM ORIGINAL: criticality_agent's tools=[first_aid_guide] binding
-was removed. It caused a duplicate first_aid retrieval — once inside
-criticality_node's Crew (the agent decided to call the tool itself for
-"CRITICAL" messaging), and once again in executor_node's plan execution.
-criticality_agent only needs to write a short triage message now; the
-actual first_aid tool call belongs solely to executor_node.
-"""
 
 import sys
 from pathlib import Path

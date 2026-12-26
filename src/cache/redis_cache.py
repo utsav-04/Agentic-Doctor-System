@@ -1,21 +1,3 @@
-"""
-src/cache/redis_cache.py
-=========================
-Thin Redis wrapper used for three layers of caching:
-  1. Full-response cache   (graphs.py / nodes.py — cache_check_node)
-  2. Tool-level RAG cache  (nodes.py — _call_medicine / _call_lab / etc.)
-  3. LLM classification cache (router.py — detect_criticality / detect_plan)
-
-Design choices:
-  - If Redis is unreachable, every function degrades to a no-op (cache_get
-    returns None, cache_set does nothing) and logs a warning ONCE. The app
-    keeps working without caching rather than crashing — caching should
-    never be a hard dependency.
-  - Keys are built from a normalized (lowercased, stripped) dict of the
-    inputs that actually determine the output, hashed to a fixed-length
-    string. This means "Cold, cough and fever" and "cold,cough and fever"
-    hit the same cache entry.
-"""
 
 import hashlib
 import json

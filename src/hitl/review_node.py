@@ -1,31 +1,4 @@
-"""
-src/hitl/review_node.py
-========================
-Human-in-the-Loop using LangGraph's interrupt mechanism.
 
-How LangGraph interrupt works:
-  1. Graph executes normally until hitl_node is reached
-  2. `interrupt(payload)` pauses the graph and surfaces the payload
-     to the caller (Streamlit UI or CLI)
-  3. The graph state is checkpointed — nothing is lost
-  4. The caller collects the human decision
-  5. `graph.invoke(Command(resume=decision), config=config)` resumes
-     the graph from the exact point it paused
-  6. hitl_node receives the resumed value and routes accordingly
-
-This is the correct pattern for HITL in LangGraph v0.2+.
-The old input() approach blocks the event loop and doesn't work
-with Streamlit or any async UI.
-
-CLI usage:
-    result = graph.invoke(state, config={"configurable": {"thread_id": "1"}})
-    # graph pauses at interrupt — result contains the interrupt payload
-    decision = input("Approve? (A/R): ")
-    result   = graph.invoke(Command(resume={"decision": decision}), config=config)
-
-Streamlit usage:
-    See src/ui/app.py — the UI renders a review panel and resumes on button click.
-"""
 
 from langgraph.types import interrupt, Command
 from langsmith import traceable

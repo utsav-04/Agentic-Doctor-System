@@ -1,21 +1,3 @@
-"""
-src/schemas.py
-===============
-Pydantic v2 models for the entire system.
-
-Every piece of data that flows between modules is validated here:
-  - Raw JSON input validation (catches bad data before embedding)
-  - Retrieval output validation (catches hallucinated/malformed RAG results)
-  - Tool input/output validation (CrewAI tool contracts)
-  - Agent state validation (LangGraph state schema)
-
-Why Pydantic here:
-  - Medical data must be type-safe — a string where a list is expected
-    could cause a tool to silently return wrong results
-  - LangSmith traces structured outputs, so validated models produce
-    cleaner, more inspectable trace payloads
-  - CrewAI tools expect strict input types; Pydantic enforces this at runtime
-"""
 
 from __future__ import annotations
 from typing import List, Optional, Dict, Any, Literal

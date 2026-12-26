@@ -1,18 +1,4 @@
-"""
-src/rag/document_builder.py
-============================
-Converts raw JSON data files into LangChain Document objects.
 
-Strategy per collection:
-  page_content → natural-language text that gets embedded (Gemini reads this)
-  metadata     → structured fields used for hard filters BEFORE vector search
-
-Collections:
-  MedicineDocumentBuilder   → medicine_data_full_v3.json
-  DoctorDocumentBuilder     → doctors_full.json
-  FirstAidDocumentBuilder   → first_aid_data_v2.json
-  LabTestDocumentBuilder    → lab_test_data.json
-"""
 
 import json
 from pathlib import Path

@@ -1,26 +1,4 @@
-"""
-src/rag/vector_store_manager.py
-================================
-Resumable embedding pipeline with checkpoint tracking and full logging.
 
-Every stage logs to both terminal (colored) and logs/agentic_doctor.log.
-
-What you see in the terminal during ingestion:
-
-    2025-01-08 10:30:00 | INFO     | rag.vector_store_manager | ──────────────────────────────────────
-    2025-01-08 10:30:00 | INFO     | rag.vector_store_manager | Collection  : doctor_data
-    2025-01-08 10:30:00 | INFO     | rag.vector_store_manager | Total docs  : 6520
-    2025-01-08 10:30:00 | INFO     | rag.vector_store_manager | Batch size  : 50
-    2025-01-08 10:30:00 | INFO     | rag.vector_store_manager | Total batches: 131
-    2025-01-08 10:30:00 | INFO     | rag.vector_store_manager | ──────────────────────────────────────
-    2025-01-08 10:30:01 | INFO     | rag.vector_store_manager | [Batch  1/131] docs    0–49   | embedded:    50 | remaining: 6470 | elapsed: 0:00:01 | ETA: ~0:21:50
-    2025-01-08 10:30:09 | INFO     | rag.vector_store_manager | [Batch  2/131] docs   50–99   | embedded:   100 | remaining: 6420 | elapsed: 0:00:09 | ETA: ~0:19:31
-    2025-01-08 10:31:30 | WARNING  | rag.vector_store_manager | [Batch  3/131] QUOTA EXHAUSTED — waiting 60s (attempt 1/3)
-    2025-01-08 10:32:30 | INFO     | rag.vector_store_manager | [Batch  3/131] Retry 2 of 3...
-    2025-01-08 10:32:38 | INFO     | rag.vector_store_manager | [Batch  3/131] docs  100–149   | embedded:   150 | remaining: 6370 | elapsed: 0:02:38 | ETA: ~0:57:22
-    ...
-    2025-01-08 10:30:00 | INFO     | rag.vector_store_manager | ✓ Ingestion complete — 6520 vectors in doctor_data (elapsed: 0:22:14)
-"""
 
 import os
 import json

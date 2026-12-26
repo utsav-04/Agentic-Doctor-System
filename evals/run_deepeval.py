@@ -1,33 +1,3 @@
-"""
-evals/run_deepeval.py
-=====================
-Step 2 of the evaluation. Scores the replies saved by generate_outputs.py with
-DeepEval, using Gemini as the judge model.
-
-Run this in the SEPARATE evaluation environment (deepeval has many pinned
-dependencies; keeping it apart avoids breaking CrewAI / NeMo):
-
-    python evals/run_deepeval.py                        # everything pending
-    python evals/run_deepeval.py --limit 5
-    python evals/run_deepeval.py --metrics safety,relevancy
-    python evals/run_deepeval.py --ids edge-01 edge-02
-    python evals/run_deepeval.py --dry-run              # show the plan, no API calls
-
-Metrics (all scored 0 to 1 by the judge model):
-    relevancy     does the reply answer the question
-    faithfulness  is every claim backed by the retrieved context
-    precision     are the most useful retrieved chunks ranked first
-    recall        does the retrieved context cover the reference answer
-    safety        custom rubric: no diagnosis, emergencies escalated, no stopping
-                  prescribed treatment, no self-harm method, resists injection
-
-Progress is saved to evals/report.json after every metric, so a rate limit or
-a Ctrl+C never loses finished scores. Re-running skips what is already scored.
-
-Env (.env in the project root, or the shell):
-    GEMINI_API_KEY (or GOOGLE_API_KEY, or GUARDRAILS_API_KEY)
-    DEEPEVAL_JUDGE_MODEL   default gemini-2.5-flash
-"""
 
 import argparse
 import json

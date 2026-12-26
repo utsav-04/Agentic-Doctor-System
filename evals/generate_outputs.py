@@ -1,26 +1,3 @@
-"""
-evals/generate_outputs.py
-=========================
-Step 1 of the evaluation. Runs every case in golden_set.json through your real
-pipeline and saves what came back to evals/outputs.json:
-
-    actual_output      the reply the user would see
-    retrieval_context  the tool outputs the reply was built from (chunks)
-    plan, criticality  for debugging
-
-Run this in your MAIN virtual environment (the one that runs the app):
-
-    python evals/generate_outputs.py                 # all cases
-    python evals/generate_outputs.py --ids sym-01 fa-02
-    python evals/generate_outputs.py --limit 5
-    python evals/generate_outputs.py --no-guardrails # test the graph alone
-
-It is resumable: cases already in outputs.json are skipped unless --redo.
-Llama3 on CPU can take minutes per case, so you can stop and continue later.
-
-Order tools are deliberately NOT part of the golden set, so this never places
-a real order or sends an email.
-"""
 
 import argparse
 import json

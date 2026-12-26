@@ -1,31 +1,3 @@
-"""
-api/safety.py
-=============
-Guardrails around the LangGraph pipeline, built on NVIDIA NeMo Guardrails.
-
-Order of checks for one chat turn:
-
-  user text
-    -> mask_pii()                 plain Python, local: cards, Aadhaar, PAN, phone
-    -> check_input()              NeMo input rails
-         1. regex jailbreak patterns   (local, instant)
-         2. LLM self-check             (hosted model: jailbreak / off-topic)
-    -> graph.invoke(...)          your existing agent pipeline, untouched
-    -> guard_output()             NeMo output rail (hosted model: medical safety)
-    -> reply to the user
-
-Privacy: the hosted rails model only ever receives text that has been through
-mask_for_rails(), which also hides e-mail addresses. E-mail is kept for the
-graph itself because order confirmations need it.
-
-Env vars (all optional except the key; put them in .env):
-    GUARDRAILS_API_KEY      key for the rails model (falls back to GOOGLE_API_KEY, then GEMINI_API_KEY)
-    GUARDRAILS_MODEL        default: value in guardrails_config/config.yml
-    GUARDRAILS_BASE_URL     default: value in guardrails_config/config.yml
-    GUARDRAILS_ENABLED      "false" switches the LLM checks off (regex + PII masking stay on)
-    GUARDRAILS_FAIL_CLOSED  "true" = block when the rails model is unreachable; default false
-                            (the regex rail and PII masking still apply)
-"""
 
 import asyncio
 import hashlib

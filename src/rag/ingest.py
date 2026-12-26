@@ -1,46 +1,4 @@
-"""
-src/rag/ingest.py
-==================
-Run this ONCE before anything else. It:
-  1. Validates all JSON data with Pydantic (catches bad records before they hit Gemini)
-  2. Converts records to LangChain Documents with content + metadata
-  3. Embeds with Gemini-embedding-001 in batches (rate-limit safe)
-  4. Persists to ChromaDB under vector_stores/<collection>/
-  5. Traces the entire run in LangSmith under project "agentic-doctor-system"
 
-─── HOW TO RUN ────────────────────────────────────────────────────────────────
-
-  From your project ROOT (agentic-doctor-system/):
-
-  # First time — embed everything
-  python -m src.rag.ingest
-
-  # Re-embed a single collection (e.g. after updating medicine data)
-  python -m src.rag.ingest --collection medicine
-
-  # Force re-embed even if collection already exists
-  python -m src.rag.ingest --force-rebuild
-
-  # Dry-run — validate data only, no embedding
-  python -m src.rag.ingest --dry-run
-
-─── WHAT HAPPENS AFTER ────────────────────────────────────────────────────────
-
-  vector_stores/
-  ├── medicine_data/     ← ready for MedicineTool
-  ├── doctor_data/       ← ready for DoctorTool
-  ├── first_aid_data/    ← ready for FirstAidTool
-  └── patient_data/      ← ready for patient context
-
-  The CrewAI tools (src/tools/) load these at import time.
-  You NEVER need to re-embed unless your raw data changes.
-
-─── LANGSMITH TRACES ──────────────────────────────────────────────────────────
-
-  Every run creates a LangSmith run named "rag_ingest_<collection>".
-  You can see: validation errors, batch sizes, embedding duration,
-  total vectors stored, and any retry events.
-"""
 
 import argparse
 import json

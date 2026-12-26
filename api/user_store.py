@@ -1,20 +1,3 @@
-"""
-api/user_store.py
-=================
-Authorization data for the main app, kept in MySQL.
-
-Entra ID answers "WHO is this?" (authentication, tenant check).
-This table answers "WHAT may they do here?" (authorization): customer or admin.
-
-Why key on `oid`: it is Entra's permanent object ID for the user. Emails and
-display names can change; the oid never does.
-
-Env var (put in .env):
-    AUTH_DB_URL=mysql+pymysql://<user>:<password>@127.0.0.1:3307/<database>
-
-Install (you already have these for order-management-app):
-    pip install sqlalchemy pymysql
-"""
 
 import os
 from contextlib import contextmanager

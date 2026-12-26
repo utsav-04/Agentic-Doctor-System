@@ -1,21 +1,4 @@
-"""
-src/rag/retriever.py
-=====================
-Hybrid retrieval: metadata filter → BM25 + dense → RRF → MMR
 
-Every method is decorated with @traceable so LangSmith captures:
-  - The exact query sent to the retriever
-  - The metadata filters applied
-  - How many docs dense search returned
-  - How many docs BM25 returned
-  - The RRF-merged ranking
-  - The final MMR-reranked results with their content
-  - Total latency per stage
-
-This means in LangSmith you can click any retrieval call and see
-exactly what documents the agent used to generate its answer —
-the single most important thing for a medical RAG system.
-"""
 
 import os
 import time
