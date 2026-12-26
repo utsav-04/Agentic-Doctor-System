@@ -1,0 +1,45 @@
+# ---- secrets: never bake into the image (compose injects .env at run time)
+.env
+.env.*
+!.env.example
+
+# ---- virtual environments
+myenv/
+evalenv/
+venv/
+.venv/
+
+# ---- python junk
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+
+# ---- local data (lives in Docker volumes instead)
+# If your Chroma folder is not named like this, add its real name here.
+chroma_db/
+chroma_data/
+*.sqlite3
+*.db
+
+# ---- not needed at runtime
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+*.log
+logs/
+evals/
+tests/
+docs/
+node_modules/
+
+# ---- docker files themselves
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+
+src/vector_stores/

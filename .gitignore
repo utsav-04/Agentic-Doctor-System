@@ -1,9 +1,43 @@
+# Virtual environment
 myenv/
+.venv/
+venv/
+
+# Environment and secrets
 .env
+.env.*
+!.env.example
+
+# Python caches
 __pycache__/
-src/vectorstores/
+*.py[cod]
+.pytest_cache/
+
+# Logs
 logs/
+*.log
+
+# Databases and runtime storage
+*.sqlite
 *.sqlite3
+*.db
+redis-data/
+
+# Chroma vector stores
+src/vector_stores/
+
+# Chroma and generated binary artifacts
 *.bin
 *.pickle
-*.json
+
+# Evaluation outputs
+evals/outputs.json
+evals/report.json
+evals/report.md
+evals/*.log
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

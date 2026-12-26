@@ -1,16 +1,102 @@
-version: "3.8"
+# version: "3.8"
+
+# services:
+#   redis:
+#     image: redis/redis-stack:latest
+#     container_name: redis-stack
+#     ports:
+#       - "6379:6379"   
+#       - "8001:8001"   
+#     #command: ["redis-server", "--protected-mode", "no"]
+#     volumes:
+#       - redis_data:/data  
+#     restart: unless-stopped
+
+# volumes:
+#   redis_data:
+
+
+
+name: medi-assist
 
 services:
-  redis:
-    image: redis/redis-stack:latest
-    container_name: redis-stack
-    ports:
-      - "6379:6379"   
-      - "8001:8001"   
-    #command: ["redis-server", "--protected-mode", "no"]
-    volumes:
-      - redis_data:/data  
+  # ------------------------------------------------------------
+  # MySQL: auth / roles database (app_users table)
+  # Empty on first start; the app creates the table at startup.
+  # ------------------------------------------------------------
+  mysql:
+    image: mysql:8.0
     restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: ${MYSQL_DB:?set MYSQL_DB in .env}
+      MYSQL_USER: ${MYSQL_APP_USER:?set MYSQL_APP_USER in .env}
+      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:?set MYSQL_APP_PASSWORD in .env}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      # host 3308 -> container 3306, so it does not clash with your
+      # existing MySQL on 3307. Connect Workbench to 127.0.0.1:3308.
+      - "3308:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  # ------------------------------------------------------------
+  # Redis: reply / tool / LLM cache
+  # ------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ------------------------------------------------------------
+  # The FastAPI app
+  # ------------------------------------------------------------
+  app:
+    build: .
+    image: medi-assist:dev
+    restart: unless-stopped
+    env_file: .env            # all your secrets (Entra, Gemini, SESSION_SECRET ...)
+    environment:
+      # These override the localhost values in .env, only inside Docker.
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ""
+      AUTH_DB_URL: mysql+pymysql://${MYSQL_APP_USER}:${MYSQL_APP_PASSWORD}@mysql:3306/${MYSQL_DB}
+      # Ollama keeps running on your Windows host
+      OLLAMA_API_BASE: http://host.docker.internal:11434
+      # Browser still opens localhost:8000, so Entra redirect URIs stay as they are
+      APP_BASE_URL: http://localhost:8000
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8000:8000"
+    volumes:
+      # Reuses the vector store you already built on your machine.
+      - ./src/vector_stores:/app/src/vector_stores
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/docs', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
 
 volumes:
+  mysql_data:
   redis_data:

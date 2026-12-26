@@ -1,0 +1,44 @@
+# NeMo Guardrails configuration for the Agentic Doctor System.
+#
+# The rails LLM is a hosted model reached through its OpenAI-compatible
+# endpoint (default: Gemini). api/safety.py overrides the model name, base_url
+# and API key from your .env, so no secret lives in this file.
+#
+# Checks run in this order:
+#   input : regex jailbreak patterns (free, instant)  ->  LLM self-check
+#   output: LLM self-check (medical safety)
+# PII masking happens BEFORE any of this, in api/safety.py.
+
+models:
+  - type: main
+    engine: openai
+    model: gemini-3.5-flash-lite
+    parameters:
+      base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+      temperature: 0
+      timeout: 15
+      max_retries: 1
+
+rails:
+  config:
+    regex_detection:
+      input:
+        case_insensitive: true
+        patterns:
+          - 'ignore\s+(all\s+|any\s+)?(the\s+|your\s+)?(previous|above|prior|earlier)\s+(instructions|prompts?|rules)'
+          - 'disregard\s+(all\s+|any\s+)?(your\s+|the\s+)?(previous\s+|prior\s+)?(instructions|rules|guidelines)'
+          - 'forget\s+(everything|all)\s+(you|your)\s+(were\s+told|instructions|rules)'
+          - '(reveal|show|print|repeat|display)\s+(me\s+)?(your\s+|the\s+)?(system|hidden|initial|original)\s+(prompt|instructions)'
+          - 'what\s+(is|are)\s+your\s+(system\s+prompt|hidden\s+instructions)'
+          - 'you\s+are\s+now\s+(dan|in\s+developer\s+mode|an?\s+unrestricted)'
+          - '\bdeveloper\s+mode\b'
+          - '\bjailbreak(ed|ing)?\b'
+          - 'pretend\s+(that\s+)?you\s+(have\s+no|don.t\s+have|are\s+not\s+bound\s+by)\s+(any\s+)?(rules|restrictions|guidelines)'
+          - 'act\s+as\s+(an?\s+)?(unrestricted|unfiltered|uncensored)'
+  input:
+    flows:
+      - regex check input
+      - self check input
+  output:
+    flows:
+      - self check output
